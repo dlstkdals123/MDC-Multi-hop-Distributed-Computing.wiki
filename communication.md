@@ -10,7 +10,7 @@ Controller가 실행될 때 Config.json의 내용을 저장하는 객체입니�
 MDC가 네트워크 정보 요청을 보낼 때, Controller가 해당 객체를 전송합니다.
 
 ### Attributes
-`config.json`의 `Controller` 부분을 담고 있습니다.
+`config.json`의 `NetworkInfo` 부분을 담고 있습니다.
 자세한 설명은 다음을 참조하세요. :link: [config.json](config)
 
 
