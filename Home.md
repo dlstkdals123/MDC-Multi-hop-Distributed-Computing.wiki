@@ -1,4 +1,4 @@
-> 마지막 수정일: 2025-05-28  
+> 마지막 수정일: 2025-06-03  
 
 # MDC 매뉴얼
 
@@ -37,7 +37,7 @@ Controller: `program/Controller.py`를 실행중인 기기
 Sender: `program/Sender.py`를 실행중인 기기  
 - Jetracer
 
-MDC 또는 Edge: 프로젝트의 이름 또는 `program/MDC.py`를 실행중인 기기  
+MDC 또는 Edge: `program/MDC.py`를 실행중인 기기  
 - Nano
 - Orin
 - Desktop
@@ -47,6 +47,12 @@ Node: Controller을 제외한 모든 기기
 - Nano
 - Orin
 - Desktop
+
+Device: Cloud을 제외한 모든 기기
+- Controller
+- Jetracer
+- Nano
+- Orin
 
 MQTT: mosquitto 프로토콜
 
