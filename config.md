@@ -1,16 +1,17 @@
-> 마지막 수정일: 2025-05-27  
+> 마지막 수정일: 2025-06-03  
 
 Home: :link: [매뉴얼](Home)  
 
 # config
-다양한 정보를 포함하는 객체입니다.  
+다양한 정보를 포함하는 객체들입니다.  
 아래는 예시입니다.
 
 ```json
 {
-    "Controller": {
-        "experiment_name": "LRLO_JN_V_30000000",
+    "NetworkInfo": {
         "queue_name": "LRLO",
+        "scheduling_algorithm": "scheduling/Dijkstra.py",
+        "collect_garbage_job_time": 300,
         "jobs": {
             "test job 1": {
                 "job_type": "dnn",
@@ -36,30 +37,20 @@ Home: :link: [매뉴얼](Home)
         },
         "router": [
             "192.168.1.5"
-        ],
-        "scheduling_algorithm": "scheduling/Dijkstra.py",
-        "sync_time": 1.0,
-        "collect_garbage_job_time": 300
+        ]
     },
-    "MDC": {
-        
+    "Controller": {
+        "experiment_name": "LRLO_JN_V_30000000",
+        "sync_time": 1.0
     }
 }
 ```
 
-## Controller
+## NetworkInfo
 
-### experiment_name
-```json
-"experiment_name": "LRLO_JN_V_30000000",
-```
-결과를 저장하는 폴더 이름에 사용됩니다.  
-
-### queue_name
-```json
-"queue_name": "LRLO",
-```
-외부 프로세스와 통신할 때 필요한 named pipe의 이름입니다.  
+- `"queue_name": "LRLO"`: 외부 프로세스와 통신할 때 필요한 named pipe의 이름입니다.  
+- `"scheduling_algorithm": "scheduling/Dijkstra.py`: 스케줄링 알고리즘 객체를 나타내는 경로입니다.  
+- `"collect_garbage_job_time": 300`: 가비지 컬렉션 작업 주기입니다. 단위는 (분)입니다.  
 
 ### jobs
 ```json
@@ -113,8 +104,10 @@ Home: :link: [매뉴얼](Home)
 ```
 router에 포함된 Node는 DNN을 계산하지 않습니다.  
 
-- `scheduling_algorithm`: 스케줄링 알고리즘 이름.
 
 - `sync_time`: 동기화 시간.
 
-- `collect_garbage_job_time`: 가비지 컬렉션 작업 시간.
+## ControllerInfo
+
+- `"experiment_name": "LRLO_JN_V_30000000"`: 결과를 저장하는 폴더 이름에 사용됩니다.  
+- `"sync_time": 1.0`: 정보를 수집하는 주기입니다. backlog와 gpu 사용량을 추적합니다.  
