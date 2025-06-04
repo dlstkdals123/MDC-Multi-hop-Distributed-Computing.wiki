@@ -1,4 +1,4 @@
-> 마지막 수정일: 2025-06-03  
+> 마지막 수정일: 2025-06-04  
 
 # MDC 매뉴얼
 
@@ -24,7 +24,7 @@ Multi-hop-Distributed-Computing에 대한 개발자 매뉴얼입니다.
 `/*`: 디렉토리를 나타내며 하위 파일 모두를 설명합니다.  
 `.py`: 파일 한 개에 대해서 다룹니다. 주로 실행되는 program입니다.  
 
-:link: [config.json](config)  
+:link: [config/*](config)  
 :link: [communication/*](communication)  
 
 
