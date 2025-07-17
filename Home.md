@@ -1,5 +1,3 @@
-> 마지막 수정일: 2025-06-04  
-
 # MDC 매뉴얼
 
 Multi-hop-Distributed-Computing에 대한 개발자 매뉴얼입니다.  
