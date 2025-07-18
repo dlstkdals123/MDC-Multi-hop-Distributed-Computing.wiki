@@ -37,10 +37,7 @@
     },
     "Model": {
         "yolov5": {
-            "warmup": "True",
-            "warmup_input": [1, 3, 320, 320],
-            "computing_ratio": 1.0,
-            "transfer_ratio": 0.001
+            "input_size": [1, 3, 320, 320]
         }
     }
 }
@@ -61,9 +58,9 @@
 - `test job 1`: 작업의 이름입니다.  
 - `job_type`: 해당 작업의 유형을 나타냅니다.  
 - `source`: 작업의 시작 위치를 결정합니다.  
-- `destination`: 작업의 완료 위치를 결정합니다.  
+- `destination`: 작업의 도착 위치를 결정합니다.  
 
-`_network`: 노드들의 연결 정보입니다. 방향 그래프로 나타냅니다.
+`_network`: 노드들의 연결 정보입니다. 방향 그래프로 나타냅니다.  
 결과적으로 아래와 같습니다.  
 <img src="image/network_directed_graph.png" width="300" height="300"/>
 
@@ -86,6 +83,4 @@ Model의 설정 정보를 저장하는 객체입니다.
 
 ### Attributes
 `_model_configs`: 모델 이름과 정보를 저장하는 딕셔너리입니다.  
-- `warmup`: 모델의 warmup 여부입니다.  
-- `warmup_input`: 모델의 warmup의 input입니다. `warmup`이 `True`인 경우에 필수입니다.   
-- `computing_ratio`: 모델의 계산비율입니다.  
+- `input_sizes`: 모델의 input_size입니다.  
