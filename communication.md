@@ -24,7 +24,7 @@ Controller가 일정시간마다 백로그 요청을 보낼 때, MDC가 해당 �
 ### Attributes
 `_ip`: str
 - 해당 객체를 발행한 MDC의 IP입니다.
-- Controller가 각 MDC마다 링크 사용량, 계산량, 전송량을 추적합니다. 
+- Controller가 각 MDC마다 capacity을 추적합니다. 
 
 `_links`: Dict[LayerNodePair, float]
 - MDC와 연결되어 있는 노드의 정보와 총 계산량을 포함합니다.
