@@ -1,7 +1,6 @@
 # MDC 매뉴얼
 
 Multi-hop-Distributed-Computing에 대한 개발자 매뉴얼입니다.  
-:link: [Todo](Todo)  
 
 # 목차
 개요는 전반적인 설정과 동작을 설명합니다.  
@@ -24,6 +23,9 @@ Multi-hop-Distributed-Computing에 대한 개발자 매뉴얼입니다.
 
 :link: [config/*](config)  
 :link: [communication/*](communication)  
+:link: [job/*](job)
+
+:link: [program/*](program) (진행중)  
 
 
 # 용어 정리
