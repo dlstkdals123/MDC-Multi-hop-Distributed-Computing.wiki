@@ -195,7 +195,7 @@ Sender가 `JobInfo`을 Controller에게 보내면, Controller는 Scheduling하�
 
 - 서브태스크를 실행하고 결과와 capacity를 반환합니다.
 - 서브태스크가 계산일 경우 단위 시간당 계산량을 반환합니다. (GFLOPs/ms)
-- 서브태스크가 전송일 경우 단위 시간당 전송량을 반환합니다. (KB/ms)
+- 서브태스크가 전송일 경우 0을 반환합니다.
 - 실행 과정:
   1. `VirtualQueue`에서 해당하는 `DNNSubtask`를 가져옵니다.
   2. 입력 데이터를 지정된 디바이스(cpu/cuda)로 이동시킵니다.
