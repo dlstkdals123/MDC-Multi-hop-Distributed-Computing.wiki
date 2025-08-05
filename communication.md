@@ -28,6 +28,37 @@ Controller가 일정시간마다 백로그 요청을 보낼 때, MDC가 해당 �
 - MDC의 평균 전송량입니다.  
   증분으로 계산되며 단위는 KB/ms입니다.
 
+## Performance
+
+노드의 성능 정보를 저장하는 객체입니다.
+MDC의 실제 성능 지표들을 추적하고 관리하는데 사용됩니다.
+
+### Attributes
+
+`_actual_queue_backlog`: float
+
+- 실제 큐 백로그입니다. 단위는 KB/s입니다.
+- `Q(t+1) = max[Q(t) - b(t), 0] + a(t)`
+
+`_input`: float
+
+- 입력량입니다. 단위는 KB/s입니다.
+
+`_output`: float
+
+- 출력량입니다. 단위는 KB/s입니다.
+
+`_computing`: float
+
+- 계산량입니다. 단위는 GFLOPs/s입니다.
+
+### Methods
+
+`is_empty()`: bool
+
+- 모든 성능 지표가 0인지 확인합니다.
+- 아무 작업도 시작하지 않은 노드는 모두 0이며, 이를 기록하지 않기 위해서 사용합니다.
+
 ## RequestBacklog
 
 백로그를 요청하는 객체입니다.

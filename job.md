@@ -258,59 +258,64 @@ Sender가 `JobInfo`을 Controller에게 보내면, Controller는 Scheduling하�
 - 전송 작업의 경우: 입력 데이터를 그대로 객체로 감싸 반환합니다.
 - 모든 결과는 CPU 메모리로 이동시켜 네트워크 전송이 가능하도록 합니다.
 
-## CapacityManager
+## PerformanceManager
 
-노드의 실제 성능을 실시간으로 측정하고 관리합니다.  
-네트워크 스케줄링에서 정확한 성능 정보를 제공하기 위해 사용됩니다.
+노드의 계산량과 전송량을 모니터링하고 관리하는 클래스입니다.  
+실시간으로 성능 지표를 측정하고 Performance 객체를 업데이트합니다.
 
 ### Attributes
 
-`_sample_num`: int
+`_last_input`: float
 
-- 성능 측정에 사용할 샘플 개수입니다.
+- 마지막 입력량입니다. (KB)
+- 누적된 입력량을 추적합니다.
 
-`_last_sent`: float
+`_last_output`: float
 
-- 이전 측정 시점의 네트워크 전송량입니다.
+- 마지막 출력량입니다. (KB)
+- 누적된 출력량을 추적합니다.
 
-`_last_transfer_time`: float
+`_last_computing`: float
 
-- 이전 측정 시점의 시간입니다.
-- 전송량을 계산할 때 갱신합니다.
+- 마지막 계산량입니다. (GFLOPs)
+- 누적된 계산량을 추적합니다.
 
-`_computing_count`: int
+`_last_time`: float
 
-- 계산 성능 측정 횟수입니다.
-- 평균 계산에 사용됩니다.
+- 마지막 업데이트 시간입니다. (ns)
+- 성능 측정의 기준 시간으로 사용됩니다.
 
-`_computing_capacity_avg`: float
+`_performance`: Performance
 
-- 현재까지 측정된 계산 성능의 평균입니다. (GFLOPs/ms)
-
-`_transfer_count`: int
-
-- 전송 성능 측정 횟수입니다.
-- 평균 계산에 사용됩니다.
-
-`_transfer_capacity_avg`: float
-
-- 현재까지 측정된 전송 성능의 평균입니다. (KB/ms)
+- 노드의 성능 정보를 담고 있는 객체입니다.
+- 실시간으로 업데이트되는 성능 지표들을 포함합니다.
 
 ### Method
 
-`update_transfer_capacity()`: no parameter, no return
+`add_input(kb=)`: parameter float, no return
 
-- 현재 네트워크 전송 성능을 측정하고 평균을 업데이트합니다.
-- 시스템의 네트워크 카운터를 읽어서 실제 전송량을 계산합니다.
+- 입력량을 누적합니다.
+- 매개변수는 KB 단위입니다.
 
-`_check_and_get_current_transfer_capacity()`: no parameter, no return
+`add_output(kb=)`: parameter float, no return
 
-- 마지막 전송시점부터 현재까지 전송량을 측정하고, 이를 시간으로 나누어 평균 전송량을 계산합니다.
-- 마지막 전송량과 전송시점을 갱신합니다.
+- 출력량을 누적합니다.
+- 매개변수는 KB 단위입니다.
 
-`update_computing_capacity(computing_capacity=)`: parameter float, no return
+`update_computing(computing=)`: parameter float, no return
 
-- 새로 측정된 계산 성능을 평균에 반영합니다.
+- 계산량을 누적합니다.
+- 매개변수는 GFLOPs 단위입니다.
+
+`update_performance()`: no parameter, no return
+
+- 성능 정보를 업데이트합니다.
+- 시간 변화량을 계산하여 초당 성능 지표를 구합니다:
+  - 입력량 변화율 (KB/s)
+  - 출력량 변화율 (KB/s)
+  - 계산량 변화율 (GFLOPs/s)
+  - 큐 백로그: `max[Q(t) - b(t), 0] + a(t)`
+- 업데이트 후 누적값들을 초기화합니다.
 
 ## DNNModels
 
@@ -330,6 +335,11 @@ Sender가 `JobInfo`을 Controller에게 보내면, Controller는 Scheduling하�
 
 - 각 모델의 전송량(출력량)입니다. (KB)
 
+`_alpha`: float
+
+- 성능 측정에 사용되는 가중치입니다.
+- 기본값은 0.9입니다.
+
 ### Method
 
 `get_model(model_name=)`: parameter str, return torch.nn.Module
@@ -338,20 +348,33 @@ Sender가 `JobInfo`을 Controller에게 보내면, Controller는 Scheduling하�
 
 `get_computing(model_name=)`: parameter str, return float
 
-- 해당 모델의 계산 복잡도를 반환합니다.
+- 해당 모델의 계산 복잡도를 반환합니다. (GFLOPs)
 
 `get_transfer(model_name=)`: parameter str, return float
 
-- 해당 모델의 출력 크기를 반환합니다.
+- 해당 모델의 출력 크기를 반환합니다. (KB)
 
 ### 초기화 과정
 
 시스템 시작 시 모든 모델을 로드하고 성능을 측정합니다:
 
-1. 설정된 모든 모델을 메모리에 로드합니다.
-2. 각 모델에 대해 계산 복잡도(FLOPs)를 측정합니다.
-3. 각 모델에 더미 입력을 주고 출력 크기를 측정합니다.
-4. 이 정보들을 저장하여 스케줄링 시 빠르게 참조할 수 있도록 합니다.
+1. **모델 로드**: 설정된 모든 모델을 메모리에 로드하고 지정된 디바이스로 이동시킵니다.
+
+2. **계산량 측정**:
+
+   - `calflops` 라이브러리를 사용하여 각 모델의 FLOPs를 계산합니다.
+   - 계산된 FLOPs를 GFLOPs로 변환하여 저장합니다.
+
+3. **전송량 측정**:
+
+   - **YOLO 모델**: 평균 10개 객체 탐지를 가정하여 전송량을 계산합니다.
+     - 출력 형태: `[batch_size, num_detections, 6]` (x1, y1, x2, y2, confidence, class_id)
+     - 전송량 = `(1 × 10 × 6 × 4) / 1024` KB (float32 기준)
+   - **일반 모델**: 더미 입력을 주고 실제 출력 크기를 측정합니다.
+     - 출력이 리스트인 경우 모든 텐서의 크기를 합산합니다.
+     - 출력이 단일 텐서인 경우 해당 텐서의 크기를 사용합니다.
+
+4. **정보 저장**: 계산된 성능 정보들을 저장하여 스케줄링 시 빠르게 참조할 수 있도록 합니다.
 
 ## DNNOutput
 
