@@ -16,17 +16,12 @@ Controller가 일정시간마다 백로그 요청을 보낼 때, MDC가 해당 �
 
 `_links`: Dict[LayerNodePair, float]
 
-- MDC와 연결되어 있는 노드의 정보와 총 계산량을 포함합니다.
+- MDC와 연결되어 있는 노드의 정보와 총 계산량 또는 전송량 (KB or GFLOPs)을 포함합니다.
 
-`_computing_capacity`: float
+`_performance`: Performance
 
-- MDC의 평균 계산량입니다.  
-  증분으로 계산되며 단위는 GFLOPs/ms입니다.
-
-`_transfer_capacity`: float
-
-- MDC의 평균 전송량입니다.  
-  증분으로 계산되며 단위는 KB/ms입니다.
+- 노드의 성능 정보를 저장합니다.
+- 실제 성능 지표들을 추적하고 관리하는데 사용됩니다.
 
 ## Performance
 
@@ -52,20 +47,9 @@ MDC의 실제 성능 지표들을 추적하고 관리하는데 사용됩니다.
 
 - 계산량입니다. 단위는 GFLOPs/s입니다.
 
-### Methods
-
-`is_empty()`: bool
-
-- 모든 성능 지표가 0인지 확인합니다.
-- 아무 작업도 시작하지 않은 노드는 모두 0이며, 이를 기록하지 않기 위해서 사용합니다.
-
 ## RequestBacklog
 
 백로그를 요청하는 객체입니다.
-
-### Attributes
-
-어떠한 것도 포함하지 않습니다.
 
 ## RequestConfig
 
