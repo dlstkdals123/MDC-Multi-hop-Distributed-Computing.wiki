@@ -33,11 +33,14 @@ Sender가 `NetworkConfig`을 바탕으로 작업을 지속적으로 생성합니
 
 `SubtaskInfo`란 하나의 `JobInfo`을 바탕으로 작게 분할한 것을 말합니다.
 
-예시로 `source_ip` = 192.168.1.5, `terminal_ip` = 192.168.1.8라는 JobInfo에 대해서  
-`192.168.1.7` 노드에서 계산을 진행하는 여러 개의 임의의 `SubtaskInfo`가 생성될 수 있습니다. 예시는 3개입니다.  
-0: (transmission) 192.168.1.5 -> 192.168.1.7  
-1: (computing) 192.168.1.7, model: `yolov5`  
+예시로 `source_ip` = 192.168.1.5, `terminal_ip` = 192.168.1.8라는 JobInfo에 대해서 여러 개의 임의의 `SubtaskInfo`가 생성될 수 있습니다.  
+아래 예시는 `192.168.1.7` 노드에서 계산을 진행하는 분할된 서브태스크 3개입니다.
+
+```
+0: (transmission) 192.168.1.5 -> 192.168.1.7
+1: (computing) 192.168.1.7, model: `yolov5`
 2: (transmission) 192.168.1.7 -> 192.168.1.8
+```
 
 `JobInfo`을 상속받습니다.
 Sender가 `JobInfo`을 Controller에게 보내면, Controller는 Scheduling하여 여러 `SubtaskInfo`을 생성합니다.  
@@ -65,7 +68,7 @@ Sender가 `JobInfo`을 Controller에게 보내면, Controller는 Scheduling하�
 `_primary_path_index`: int
 
 - 현재 진행중인 인덱스입니다.
-- 하나의 `JobInfo`에 해당하는 여러 작업들을 서로 구별하기 위해 사용됩니다.
+- 하나의 `JobInfo`에 해당하는 여러 서브태스크들을 서로 구별하기 위해 사용됩니다.
 
 `_terminal_index`: int
 
@@ -79,8 +82,8 @@ Sender가 `JobInfo`을 Controller에게 보내면, Controller는 Scheduling하�
 
 - 고유한 id을 반환합니다.
 - 예시: `test job 1_1752732013445656064_192.168.1.5_0`
-  - 작업 id: `test job 1_1752732013445656064`
-  - 시작 노드의 ip: `192.168.1.5`
+  - job_id: `test job 1_1752732013445656064`
+  - source 노드의 ip: `192.168.1.5`
   - 현재 인덱스: `0`
 
 `get_link()`: no parameter, return LayerNodePair
@@ -92,7 +95,7 @@ Sender가 `JobInfo`을 Controller에게 보내면, Controller는 Scheduling하�
 
 - index을 비교하여 마지막이 아니라면 `destination_layer_node`을 `source_layer_node`로 복사합니다.
 - `subtask_id`는 `source_layer_node`을 기준으로 정해지기 때문에, `source_layer_node`로 복사함으로써 다음 `SubtaskInfo`로 인식됩니다.
-- 모든 노드를 transmission 하기 전에 항상 해당 함수를 호출해야 합니다.
+- 모든 노드는 transmission 하기 전에 항상 해당 함수를 호출해야 합니다.
 
 `is_computing`: no parameter, return bool
 
@@ -113,7 +116,7 @@ Sender가 `JobInfo`을 Controller에게 보내면, Controller는 Scheduling하�
 ## JobManager
 
 모든 작업을 관리하는 클래스입니다.  
-`VirtualQueue`을 통해 서브태스크를 관리합니다.
+`VirtualQueue`을 통해 서브태스크를 관리합니다.  
 `AheadOutputQueue`을 통해 DNNOutput을 관리합니다.  
 작동 방식은 다음을 참조하세요. :link: [MDC-동작방식](program#MDC-동작방식)
 
@@ -128,10 +131,6 @@ Sender가 `JobInfo`을 Controller에게 보내면, Controller는 Scheduling하�
 
 - NetworkConfig로부터 가비지 컬렉션 시간을 얻습니다.
 
-`_model_config`: ModelConfig
-
-- `DNNModels`을 초기화하기 위해서 사용합니다.
-
 `_dnn_models`: DNNModels
 
 - 실행이 가능한 `DNNSubtask`을 만들기 위해서 사용합니다.
@@ -144,19 +143,19 @@ Sender가 `JobInfo`을 Controller에게 보내면, Controller는 Scheduling하�
 `_ahead_of_time_outputs`: AheadOutputQueue
 
 - `DNNOutput`을 저장하기 위해서 사용합니다.
-- 일반적으로는 `DNNSubtask`가 먼저 오지만, `DNNOutput`이 먼저 오는 경우 대기하는 큐입니다.
+- 일반적으로는 `SubtaskInfo`가 먼저 오지만, `DNNOutput`이 먼저 오는 경우 대기하는 큐입니다.
 
 ### Method
 
 `is_subtask_exists(output=)`: parameter `DNNOutput`, return bool
 
 - `DNNOutput`에 해당하는 `Subtask`가 있는 지 여부를 반환합니다.
-- `DNNOutput`을 저장하는 큐는 `AheadOutputQueue`이므로 해당 큐에 접근합니다.
+- `DNNOutput`을 저장하는 큐는 `VirtualQueue`이므로 해당 큐에 접근합니다.
 
 `is_dnn_output_exists(subtask_info=)`: parameter `SubtaskInfo`, return bool
 
 - `SubtaskInfo`에 해당하는 `DNNOutput`이 있는 지 여부를 반환합니다.
-- `SubtaskInfo`을 저장하는 큐는 `VirtualQueue`이므로 해당 큐에 접근합니다.
+- `SubtaskInfo`을 저장하는 큐는 `AheadOutputQueue`이므로 해당 큐에 접근합니다.
 
 `update_dnn_output(dnn_output=)`: parameter `DNNOutput`, no return
 
@@ -194,21 +193,21 @@ Sender가 `JobInfo`을 Controller에게 보내면, Controller는 Scheduling하�
 `run(output=)`: parameter `DNNOutput`, return `Tuple[DNNOutput, float]`
 
 - 서브태스크를 실행하고 결과와 capacity를 반환합니다.
-- 서브태스크가 계산일 경우 단위 시간당 계산량을 반환합니다. (GFLOPs/ms)
+- 서브태스크가 계산일 경우 계산량을 반환합니다. (GFLOPs)
 - 서브태스크가 전송일 경우 0을 반환합니다.
 - 실행 과정:
   1. `VirtualQueue`에서 해당하는 `DNNSubtask`를 가져옵니다.
   2. 입력 데이터를 지정된 디바이스(cpu/cuda)로 이동시킵니다.
   3. `DNNSubtask`를 실행합니다.
-  4. 실행 시간을 측정하여 capacity를 계산합니다.
+  4. 계산 작업인 경우 capacity를 반환하고, 전송 작업인 경우 0을 반환합니다.
 
 `add_subtask(subtask_info=)`: parameter `SubtaskInfo`, no return
 
 - 서브태스크 정보를 바탕으로 `DNNSubtask` 객체를 생성하고 가상큐에 추가합니다.
 - 생성 과정:
   1. 모델 이름에 따라 해당 모델을 가져옵니다.
-  2. 계산용 capacity를 설정합니다.
-  3. 전송용 capacity를 설정합니다.
+  2. 계산용 capacity를 설정합니다. (GFLOPs)
+  3. 전송용 capacity를 설정합니다. (KB)
   4. `DNNSubtask` 객체를 생성합니다.
   5. `VirtualQueue`에 추가합니다.
 
@@ -217,6 +216,13 @@ Sender가 `JobInfo`을 Controller에게 보내면, Controller는 Scheduling하�
 - 미리 도착한 DNNOutput을 대기큐에 추가합니다.
 - 일반적으로는 `SubtaskInfo`가 먼저 도착하지만, 네트워크 지연 등으로 인해 `DNNOutput`이 먼저 도착할 수 있습니다.
 - 이러한 경우 `AheadOutputQueue`에 저장하여 나중에 해당하는 `SubtaskInfo`가 도착할 때까지 대기합니다.
+
+`update_backlog(computing_capacity=, transfer_capacity=)`: parameter `float, float`, no return
+
+- 가상큐의 백로그를 업데이트합니다.
+- 매개변수:
+  - `computing_capacity`: 계산량 (GFLOPs)
+  - `transfer_capacity`: 전송량 (KB)
 
 ## DNNSubtask
 
@@ -244,19 +250,40 @@ Sender가 `JobInfo`을 Controller에게 보내면, Controller는 Scheduling하�
 - 계산인 경우 0입니다.
 - 초기 서브태스크의 전송량은 이미지의 크기입니다.
 
+`_remaining_computing_capacity`: float
+
+- 남은 계산량입니다. (GFLOPs)
+- 작업 진행에 따라 감소합니다.
+
+`_remaining_transfer_capacity`: float
+
+- 남은 전송량입니다. (KB)
+- 작업 진행에 따라 감소합니다.
+
 ### Method
+
+`get_total_capacity()`: no parameter, return float
+
+- 서브태스크가 계산일 경우 계산량을 반환합니다. (GFLOPs)
+- 서브태스크가 전송일 경우 전송량을 반환합니다. (KB)
+- 노드의 총 계산량 또는 전송량을 계산하기 위해 사용됩니다.
 
 `get_backlog()`: no parameter, return float
 
-- 현재 서브태스크의 작업량을 반환합니다.
-- 계산 작업이면 계산량을, 전송 작업이면 전송량을 반환합니다.
+- 서브태스크의 백로그를 반환합니다. (GFLOPs or KB)
+- 서브태스크의 남은 계산량 또는 전송량을 반환합니다.
+- 이는 Virtual Queue Backlog 계산에 사용됩니다.
 
-`run(data=)`: parameter torch.Tensor, return DNNOutput
+`run(data=, size=)`: parameter `torch.Tensor, float`, return DNNOutput
 
-- 실제 작업을 수행합니다.
-- 계산 작업의 경우: 모델에 입력을 주고 결과를 반환합니다.
-- 전송 작업의 경우: 입력 데이터를 그대로 객체로 감싸 반환합니다.
+- data를 입력으로 받아, 서브태스크를 실행합니다.
+- 서브태스크가 계산일 경우 모델을 계산합니다.
+- 전송일 경우 데이터를 그대로 반환합니다.
 - 모든 결과는 CPU 메모리로 이동시켜 네트워크 전송이 가능하도록 합니다.
+
+`decrease_backlog(amount=)`: parameter `float`, no return
+
+- 서브태스크의 백로그를 감소시킵니다. (GFLOPs or KB)
 
 ## PerformanceManager
 
@@ -285,6 +312,12 @@ Sender가 `JobInfo`을 Controller에게 보내면, Controller는 Scheduling하�
 - 마지막 업데이트 시간입니다. (ns)
 - 성능 측정의 기준 시간으로 사용됩니다.
 
+`_sync_time`: float
+
+- 동기화 시간입니다. (ns)
+- 성능 업데이트 주기를 결정합니다.
+- 기본값은 1초입니다.
+
 `_performance`: Performance
 
 - 노드의 성능 정보를 담고 있는 객체입니다.
@@ -310,7 +343,10 @@ Sender가 `JobInfo`을 Controller에게 보내면, Controller는 Scheduling하�
 `update_performance()`: no parameter, no return
 
 - 성능 정보를 업데이트합니다.
-- 시간 변화량을 계산하여 초당 성능 지표를 구합니다:
+- 동기화 시간을 고려하여 성능 지표를 계산합니다:
+  - 동기화 시간보다 짧은 경우: 이전 성능 정보와 현재 누적값을 가중 평균
+  - 동기화 시간보다 긴 경우: 현재 누적값을 시간으로 나누어 초당 성능 지표 계산
+- 계산되는 성능 지표:
   - 입력량 변화율 (KB/s)
   - 출력량 변화율 (KB/s)
   - 계산량 변화율 (GFLOPs/s)
@@ -334,11 +370,6 @@ Sender가 `JobInfo`을 Controller에게 보내면, Controller는 Scheduling하�
 `_transfer`: Dict[str, float]
 
 - 각 모델의 전송량(출력량)입니다. (KB)
-
-`_alpha`: float
-
-- 성능 측정에 사용되는 가중치입니다.
-- 기본값은 0.9입니다.
 
 ### Method
 
@@ -389,3 +420,8 @@ Sender가 `JobInfo`을 Controller에게 보내면, Controller는 Scheduling하�
 `_subtask_info`: SubtaskInfo
 
 - 이 출력이 어떤 작업의 결과인지 식별하는 정보입니다.
+
+`_size`: float
+
+- 입력 크기입니다.
+- Actual Queue Backlog 업데이트시에 processing되기 전 size을 저장하기 위해서 사용됩니다.
