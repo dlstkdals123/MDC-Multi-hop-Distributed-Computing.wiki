@@ -30,7 +30,7 @@ Multi-hop-Distributed-Computing에 대한 개발자 매뉴얼입니다.
 :link: [job/\*](job)  
 :link: [layeredgraph/\*](layeredgraph)  
 :link: [virtualqueue/\*](virtualqueue)  
-:link: [program/\*](program) (진행중)
+:link: [program/\*](program)
 
 # 용어 정리
 
