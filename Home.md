@@ -27,7 +27,8 @@ Multi-hop-Distributed-Computing에 대한 개발자 매뉴얼입니다.
 
 :link: [config/\*](config)  
 :link: [communication/\*](communication)  
-:link: [job/\*](job)
+:link: [job/\*](job)  
+:link: [layeredgraph/\*](layeredgraph)
 
 :link: [program/\*](program) (진행중)
 
@@ -41,25 +42,7 @@ Sender: `program/Sender.py`를 실행중인 기기
 
 - Jetracer
 
-MDC 또는 Edge: `program/MDC.py`를 실행중인 기기
-
-- Nano
-- Orin
-- Desktop
-
-Node: Controller을 제외한 모든 기기
-
-- Jetracer
-- Nano
-- Orin
-- Desktop
-
-Device: Cloud을 제외한 모든 기기
-
-- Controller
-- Jetracer
-- Nano
-- Orin
+Node: 모든 기기 또는 Controller을 제외한 모든 기기
 
 MQTT: mosquitto 프로토콜
 
