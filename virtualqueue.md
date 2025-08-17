@@ -59,12 +59,11 @@
 - 반환값:
   - 추가 성공 여부 (이미 존재하는 경우 False)
 
-`get_subtask_info(subtask_info_id=)`: parameter `str`, return `SubtaskInfo`
+`get_subtask_info(subtask_info=)`: parameter `SubtaskInfo`, return `SubtaskInfo`
 
 - 서브태스크 정보를 반환합니다.
-- 막 도착한 DNNOutput은 잘못된 subtask_info을 가지고 있습니다. 이 객체를 update을 위해 사용합니다.
 - 매개변수:
-  - `subtask_info_id`: 찾을 서브태스크 정보의 ID
+  - `subtask_info`: 찾을 서브태스크 정보
 - 반환값:
   - 찾은 서브태스크 정보
 
