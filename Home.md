@@ -28,8 +28,8 @@ Multi-hop-Distributed-Computing에 대한 개발자 매뉴얼입니다.
 :link: [config/\*](config)  
 :link: [communication/\*](communication)  
 :link: [job/\*](job)  
-:link: [layeredgraph/\*](layeredgraph)
-
+:link: [layeredgraph/\*](layeredgraph)  
+:link: [virtualqueue/\*](virtualqueue)  
 :link: [program/\*](program) (진행중)
 
 # 용어 정리
